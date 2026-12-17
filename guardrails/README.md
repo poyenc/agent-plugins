@@ -1,7 +1,7 @@
 # guardrails
 
 Behavioral guardrails for coding agents: hooks that block or limit tool-usage patterns that
-degrade session quality (wasteful waits, runaway crons, memory clobbering, oversized reads,
+degrade session quality (wasteful waits, runaway crons, oversized reads,
 blocking inter-agent calls, blind filesystem scans). Each hook is a small script under
 `hooks/scripts/`, wired in `hooks/hooks.json`; tests for covered hooks live under `hooks/tests/`.
 
@@ -29,7 +29,6 @@ Root classification (resolving whether an operand is a whole-tree path) is speci
 
 | Hook | Trigger | What it does |
 |------|---------|--------------|
-| **[no-memory-access](hooks/scripts/no-memory-access.sh)** | `PreToolUse` → `Read`/`Write`/`Edit` | Blocks all access — read and write — to Claude Code's built-in memory directory. Project memory goes stale as a project's state and decisions change, and since it's injected into context rather than deliberately read, a stale entry skews the agent's judgment without any visible signal that it happened. |
 | **[read-guard](hooks/scripts/read-guard.sh)** | `PreToolUse` → `Read` | Blocks a single `Read` from returning more than a configurable byte budget. |
 | **[no-named-agent](hooks/scripts/no-named-agent.sh)** | `PreToolUse` → `Agent` | Blocks naming a spawned agent (named, SendMessage-addressable agents change coordination semantics). |
 | **[no-ask-preview](hooks/scripts/no-ask-preview.sh)** | `PreToolUse` → `AskUserQuestion` | Blocks the preview variant (any option with a non-empty `preview` field): the user must decide on the spot and cannot look at the preview again. Steers the agent to ask in plain text instead; plain `AskUserQuestion` stays allowed. |
@@ -100,7 +99,7 @@ are read to find the tightest gap between runs.
 
 Hooks with tests have a `hooks/tests/test-*.sh` that feeds synthetic `tool_input` JSON and
 asserts the block/allow decision (currently: the read guard, the Herdr prompt guard, the Herdr
-wait guard, the two blind-scan hooks, the srun guard, the memory-access guard, the
+wait guard, the two blind-scan hooks, the srun guard, the
 docker-on-login-node guard, the cron guard, the tail-follow guard, the long-foreground guard, the
 background-timeout-cap guard, and the AskUserQuestion preview guard). Run one, or all available:
 
